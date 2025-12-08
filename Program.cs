@@ -1,4 +1,4 @@
-﻿var isSample = true;
+﻿var isSample = false;
 var lines = File.ReadAllLines(isSample ? "sample.txt" : "input.txt");
 
 Part1(lines, isSample);
@@ -6,6 +6,7 @@ Part2(lines, isSample);
 
 static void Part1(string[] lines, bool isSample)
 {
+    List<(int,int)> allSplitters = [];
     long counter = 0;
     List<int> splitters = [];
     List<int> nextSplitters = [];
@@ -18,20 +19,28 @@ static void Part1(string[] lines, bool isSample)
         }
     }
 
-    for (int i = 1; i < lines.Length; i+=1)
+    for (int i = 1; i < lines.Length; i++)
     {
         foreach(var splitter in splitters)
         {
-            for(int j = i; j < lines.Length; j++)
+            if (lines[i][splitter] != '^' || allSplitters.Contains((i, splitter)))
             {
-                if (lines[j][splitter] == '^')
-                {
-                    counter++;
-                    Console.WriteLine($"splitter at {j} {splitter}");
-                    //splitters.Remove(splitter);
-                    nextSplitters.AddRange([splitter - 1, splitter + 1]);
-                    break;
-                }
+                nextSplitters.Add(splitter);
+                continue;
+            }
+
+            allSplitters.Add((i, splitter));
+            counter++;
+            Console.WriteLine($"splitter at {i} {splitter}");
+
+            if (!nextSplitters.Contains(splitter - 1))
+            {
+                nextSplitters.Add(splitter - 1);
+            }
+
+            if (!nextSplitters.Contains(splitter + 1))
+            {
+                nextSplitters.Add(splitter + 1);
             }
         }
         splitters = [..nextSplitters.Distinct()];
